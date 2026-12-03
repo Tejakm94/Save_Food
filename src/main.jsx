@@ -1,17 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { api, getToken, setToken } from './api';
 import { createRoot } from 'react-dom/client';
 import { HeartHandshake, Utensils, Users, Building2, ShieldCheck, Truck, Leaf, LogIn, UserPlus, MapPin, CheckCircle2, Clock3, Package, LogOut, Plus, X, Menu } from 'lucide-react';
 import './styles.css';
 import './impact.css';
 
-const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 
 function App() {
-  const [users, setUsers] = useState(() => read('fb_users', []));
-  const [donations, setDonations] = useState(() => read('fb_donations', []));
-  const [requests, setRequests] = useState(() => read('fb_requests', []));
-  const [session, setSession] = useState(() => read('fb_session', null));
+  const [users, setUsers] = useState([]);
+  const [donations, setDonations] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [session, setSession] = useState(null);
   const [page, setPage] = useState('home');
   const [authMode, setAuthMode] = useState('register');
   const [authRole, setAuthRole] = useState('donor');
@@ -23,9 +22,21 @@ function App() {
   const [query, setQuery] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
 
-  const saveUsers = next => { setUsers(next); write('fb_users', next); };
-  const saveDonations = next => { setDonations(next); write('fb_donations', next); };
-  const saveRequests = next => { setRequests(next); write('fb_requests', next); };
+  const refreshData = async (activeSession = session) => {
+    try {
+      const directory = await api('/api/receivers'); let nextUsers = directory;
+      if (activeSession?.role === 'admin') nextUsers = [...directory, ...await api('/api/admin/receivers/pending')];
+      setUsers(nextUsers);
+      if (activeSession) { const [d,r] = await Promise.all([api('/api/donations'),api('/api/requests')]); setDonations(d); setRequests(r); }
+    } catch (error) { notify(error.message); }
+  };
+  useEffect(() => {
+    let alive = true;
+    (async () => { try { const directory=await api('/api/receivers'); if(alive)setUsers(directory);
+      if(getToken()){const me=await api('/api/auth/me'); if(!alive)return; const active={id:me.id,role:me.role,name:me.name,email:me.email}; setSession(active); await refreshData(active);}
+    } catch(error){setToken(null);if(alive)notify(error.message);} })();
+    return ()=>{alive=false;};
+  }, []);
   const verifiedReceivers = users.filter(u => u.role==='receiver' && u.verified);
   const activeRequests = requests.filter(r => r.status==='Open');
   const peopleNeedingFood = activeRequests.reduce((n,r)=>n+Number(r.people||0),0);
@@ -38,37 +49,22 @@ function App() {
     if (!navigator.geolocation) return notify('GPS is not supported by this browser.');
     navigator.geolocation.getCurrentPosition(pos => setForm(v=>({...v,gps:pos.coords.latitude.toFixed(6)+', '+pos.coords.longitude.toFixed(6)})), () => notify('Location permission is required. Allow GPS and retry.'), {enableHighAccuracy:true,timeout:20000,maximumAge:0});
   };
-  const register = e => {
-    e.preventDefault();
-    if (!form.gps) return notify('Capture your live GPS location before registering.');
-    if (users.some(u=>u.email.toLowerCase()===form.email.toLowerCase())) return notify('This email is already registered. Please sign in.');
-    const user = {...form,id:crypto.randomUUID(),role:authRole,verified:authRole==='donor'?true:false,createdAt:new Date().toISOString()};
-    const next=[...users,user]; saveUsers(next);
-    setSession({id:user.id,role:user.role,name:user.name,email:user.email}); write('fb_session',{id:user.id,role:user.role,name:user.name,email:user.email});
-    setPage('portal'); notify(authRole==='receiver'?'Registration submitted. Your organisation is pending admin verification.':'Donor registration completed.');
+  const register = async e => {
+    e.preventDefault(); if(!form.gps)return notify('Capture your live GPS location before registering.');
+    try {const result=await api('/api/auth/register',{method:'POST',body:JSON.stringify({...form,role:authRole})});setToken(result.token);const u=result.user;const active={id:u.id,role:u.role,name:u.name,email:u.email};setSession(active);await refreshData(active);setPage('portal');notify(authRole==='receiver'?'Registration submitted. Your organisation is pending admin verification.':'Donor registration completed.');}
+    catch(error){notify(error.message);}
   };
-  const signIn = e => {
-    e.preventDefault();
-    const user=users.find(u=>u.email.toLowerCase()===login.email.toLowerCase() && u.password===login.password);
-    if(!user) return notify('No matching demo account. Register first or check your details.');
-    const s={id:user.id,role:user.role,name:user.name,email:user.email}; setSession(s); write('fb_session',s); setPage('portal');
-  };
-  const signOut = () => {setSession(null);write('fb_session',null);setPage('home');};
-  const submitDonation = e => {
-    e.preventDefault();
-    if(!session || session.role!=='donor') return openAuth('donor');
-    const item={...food,id:'FB-'+Date.now(),userId:session.id,donor:session.name,status:'Available',createdAt:new Date().toISOString()};
-    saveDonations([item,...donations]);setFood({description:'',quantity:'',category:'Vegetarian',expiry:''});notify('Donation listed successfully.');setPage('portal');
-  };
+  const signIn = async e => {e.preventDefault();try{const result=await api('/api/auth/login',{method:'POST',body:JSON.stringify(login)});setToken(result.token);const u=result.user;const active={id:u.id,role:u.role,name:u.name,email:u.email};setSession(active);await refreshData(active);setPage('portal');}catch(error){notify(error.message);}};
+  const signOut = async () => {try{await api('/api/auth/logout',{method:'POST'});}catch{}setToken(null);setSession(null);setPage('home');};
+  const submitDonation = async e => {e.preventDefault();if(!session||session.role!=='donor')return openAuth('donor');try{await api('/api/donations',{method:'POST',body:JSON.stringify({...food,quantity:Number(food.quantity)})});await refreshData();setFood({description:'',quantity:'',category:'Vegetarian',expiry:''});notify('Donation listed successfully.');setPage('portal');}catch(error){notify(error.message);}};
   const submitNeed = e => {
     e.preventDefault();
     const user=users.find(u=>u.id===session?.id);
     if(!user?.verified) return notify('Your organisation must be verified by an admin before requesting food.');
-    const item={...need,id:'REQ-'+Date.now(),userId:user.id,organisation:user.name,people:Number(need.people),meals:Number(need.meals),status:'Open',createdAt:new Date().toISOString()};
-    saveRequests([item,...requests]);setNeed({people:'',meals:'',requiredBy:'',notes:''});notify('Food requirement submitted.');setPage('portal');
+    api('/api/requests',{method:'POST',body:JSON.stringify({...need,people:Number(need.people),meals:Number(need.meals)})}).then(()=>refreshData()).then(()=>{setNeed({people:'',meals:'',requiredBy:'',notes:''});notify('Food requirement submitted.');setPage('portal');}).catch(error=>notify(error.message));
   };
-  const approve = id => {saveUsers(users.map(u=>u.id===id?{...u,verified:true}:u));notify('Receiver organisation verified.');};
-  const updateDonation = (id,status) => {saveDonations(donations.map(d=>d.id===id?{...d,status}:d));notify('Donation status updated.');};
+  const approve = id => api(`/api/admin/receivers/${id}/approve`,{method:'POST'}).then(()=>refreshData()).then(()=>notify('Receiver organisation verified.')).catch(error=>notify(error.message));
+  const updateDonation = (id,status) => api(`/api/admin/donations/${id}?status=${encodeURIComponent(status)}`,{method:'PATCH'}).then(()=>refreshData()).then(()=>notify('Donation status updated.')).catch(error=>notify(error.message));
   const myUser=users.find(u=>u.id===session?.id);
   const myDonations=donations.filter(d=>d.userId===session?.id);
   const myRequests=requests.filter(r=>r.userId===session?.id);
@@ -80,7 +76,7 @@ function App() {
       <button className="fb-menu" onClick={()=>setMobileMenu(v=>!v)}><Menu/></button>
       <nav className={mobileMenu?'fb-nav-links open':'fb-nav-links'}>
         <button onClick={()=>setPage('home')}>Home</button><button onClick={()=>{setQuery('');setPage('directory')}}>Verified organisations</button>
-        {session ? <><button onClick={()=>setPage('portal')}>My portal</button><button className="fb-outline" onClick={signOut}><LogOut size={15}/> Sign out</button></> : <><button onClick={()=>openAuth('donor','login')}>Sign in</button><button className="fb-primary" onClick={()=>openAuth('donor')}>Register</button><button className="fb-admin-link" onClick={()=>{setSession({id:'admin',role:'admin',name:'FoodBridge Admin'});setPage('portal')}}>Admin demo</button></>}
+        {session ? <><button onClick={()=>setPage('portal')}>My portal</button><button className="fb-outline" onClick={signOut}><LogOut size={15}/> Sign out</button></> : <><button onClick={()=>openAuth('donor','login')}>Sign in</button><button className="fb-primary" onClick={()=>openAuth('donor')}>Register</button><button className="fb-admin-link" onClick={()=>openAuth('donor','login')}>Admin sign in</button></>}
       </nav>
     </header>
 
