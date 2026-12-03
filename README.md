@@ -51,3 +51,29 @@ The homepage uses live browser demo data, not public Karnataka statistics. It st
 ## Image assets
 
 The homepage uses remote Unsplash image URLs as visual placeholders for the food-serving and community support theme. Replace these with approved FoodBridge-owned or properly licensed image assets before production.
+
+## Deploy to Vercel
+
+This Vite frontend can be deployed to Vercel without a separate server for the current browser-storage prototype.
+
+1. Push this branch to GitHub and import `Tejakm94/Save_Food` in the Vercel dashboard.
+2. Select the `feature/live-gps-registration` branch for the first deployment, or deploy `main` after merging the pull request.
+3. Use these project settings (Vercel should detect Vite automatically):
+
+   - Framework preset: **Vite**
+   - Build command: `npm run build`
+   - Output directory: `dist`
+   - Install command: `npm install`
+
+4. Click **Deploy**. Vercel will provide a public `.vercel.app` URL.
+5. For future updates, push commits to the connected branch; Vercel will create a new deployment automatically.
+
+The included `vercel.json` provides a fallback to `index.html` for client-side routes.
+
+### Important before sharing publicly
+
+- This is still a frontend prototype using browser `localStorage`. Each visitor's browser has separate data; registrations and donations are not shared across users or devices.
+- The demo admin entry and client-side role checks are not secure. Do not use them for real organisation or administrator accounts.
+- Do not add database passwords, API secrets or private keys to frontend environment variables. Anything shipped to a Vite browser bundle is public.
+- Browser GPS requires the user to grant location permission. Vercel's HTTPS deployment supports the browser geolocation API.
+- For a real launch, connect a secured backend/API, database, authentication and protected admin authorization before collecting real user or delivery data.
