@@ -49,18 +49,4 @@ function App(){
  {tab==='donors'&&<><div className="stats-grid">{stat('Demo donors',new Set(donations.map(d=>d.donor)).size,'Unique donor names',Users)}{stat('Meals listed',totalDonated,'All sample listings',Package)}{stat('Delivery partners',2,'Illustrative partner count',Truck)}{stat('Pending verification',1,'Sample review queue',ShieldCheck)}</div><div className="panel"><div className="panel-heading"><div><h3>Donor activity</h3><p>Private administrative view</p></div></div>{donationRows(donations)}</div></>}
  </main></div>{notice&&<div className="toast"><CheckCircle2 size={17}/>{notice}</div>}{showRequest&&<div className="modal-backdrop"><div className="modal request-modal"><button className="modal-close" onClick={()=>setShowRequest(false)}><X/></button><div className="modal-icon"><HandHeart/></div><h2>Request food support</h2><p>Tell donors what your organisation needs.</p><form className="form-grid" onSubmit={e=>{addRequest(e);setShowRequest(false)}}><label className="full">Organisation name<input required value={receiverForm.name} onChange={e=>setReceiverForm({...receiverForm,name:e.target.value})} placeholder="NGO / ashram / community kitchen"/></label><label>Quantity needed<input type="number" min="1" required value={receiverForm.need} onChange={e=>setReceiverForm({...receiverForm,need:e.target.value})} placeholder="e.g. 45"/></label><label>Unit<select value={receiverForm.unit} onChange={e=>setReceiverForm({...receiverForm,unit:e.target.value})}><option>meals</option><option>kg</option><option>packets</option></select></label><label>Meal preference<select value={receiverForm.mealType} onChange={e=>setReceiverForm({...receiverForm,mealType:e.target.value})}><option>Any meal</option><option>Vegetarian</option><option>Non-vegetarian</option><option>Fresh produce</option><option>Packaged food</option></select></label><label>Required by<input type="datetime-local" required value={receiverForm.time} onChange={e=>setReceiverForm({...receiverForm,time:e.target.value})}/></label><label className="full">City<input value={receiverForm.city} onChange={e=>setReceiverForm({...receiverForm,city:e.target.value})}/></label><label className="full">Additional details<textarea rows="2" value={receiverForm.notes} onChange={e=>setReceiverForm({...receiverForm,notes:e.target.value})} placeholder="Beneficiary count, allergens, pickup capacity…"/></label><div className="form-actions full"><button type="button" className="btn btn-outline" onClick={()=>setShowRequest(false)}>Cancel</button><button className="btn btn-primary">Submit requirement</button></div></form></div></div>}</div>;
 }
-function SplashGate(){
- const [visible,setVisible]=useState(true);
- const [splashImage,setSplashImage]=useState('');
- useEffect(()=>{
-  let active=true;
-  fetch('/foodbridge-handhold-splash.gif.b64')
-   .then(response=>{if(!response.ok)throw new Error('Splash asset unavailable');return response.text()})
-   .then(encoded=>{if(active)setSplashImage('data:image/gif;base64,'+encoded.trim())})
-   .catch(()=>{if(active)setVisible(false)});
-  const timer=setTimeout(()=>setVisible(false),4200);
-  return ()=>{active=false;clearTimeout(timer)};
- },[]);
- return <><App/>{visible&&splashImage&&<div className="splash-screen" role="status" aria-label="FoodBridge opening animation"><img src={splashImage} alt="A child and adult gently holding hands"/></div>}</>;
-}
-createRoot(document.getElementById('root')).render(<SplashGate/>);
+createRoot(document.getElementById('root')).render(<App/>);
