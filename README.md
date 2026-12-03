@@ -1,79 +1,53 @@
 # FoodBridge
 
-React/Vite starter for a food-rescue network connecting surplus-food donors (hotels, restaurants, convention halls, caterers and individuals) with receivers (NGOs, ashrams, orphanages and community kitchens).
+FoodBridge is a React + Vite prototype for connecting surplus-food donors with verified receiver organisations such as orphanages, ashramas and NGOs in Karnataka.
 
-## Implemented front-end workflows
+## Current prototype features
 
-- Public landing page with separate donor, receiver and administrator entry points.
-- Demo donor and receiver registration forms for business / organisation type, city and contact phone.
-- Donor workspace: list surplus food with quantity, category, safe collection deadline, notes and a photo-input placeholder.
-- Receiver workspace: submit requirements with quantity, unit, meal preference, city and required-by time.
-- Illustrative Karnataka receiver directory: Bengaluru, Mysuru and Tumakuru.
-- Quantity-aware full-coverage matching: donors choose one of their available meal listings; remaining demand subtracts confirmed meals and reserved allocations; only a listing that covers the remaining meal request can be matched.
-- Matched quantities are reserved, not counted as received until an admin confirms delivery. Cancelling an allocation releases the reservation.
-- Delivery lifecycle: Available → Assigned → Collected → In transit → Delivered.
-- Admin operations dashboard: sample donor activity, receiver fulfilment, aggregate meals and delivery status changes.
-- Responsive layout and illustrative route preview with sample coordinates.
+- Public homepage accessible without signing in.
+- Homepage impact cards with photos and live client-side totals for verified organisations with open requests, people requiring food, meals committed to receivers and meals successfully delivered.
+- Donor and receiver registration with address fields and mandatory browser GPS capture.
+- Donor and receiver portal access only after registration and sign-in in this prototype.
+- Receiver registrations enter a pending verification queue.
+- Admin demo workspace can approve receiver organisations; only approved organisations appear in the public verified directory and organisation impact counts.
+- Verified receivers can submit food requirements with beneficiary count, meal quantity and required-by time.
+- Donors can list surplus food and administrators can update donation status through Available, Assigned, Collected, In transit and Delivered.
+- Impact numbers are derived from records created in the browser; all counters start at zero for a new browser profile.
 
 ## Run locally
 
-Node.js 22 recommended (Vite 8 requires a recent supported Node 20/22 release).
+Node.js 22 recommended.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Build:
+Build and preview:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Production readiness — important
+## Important: prototype, not production authentication
 
-This is a **front-end prototype, not yet a production-publicable food service**. App data currently lives in React memory and resets on refresh. The role chooser is a demo switch, not authentication. Admin pages are hidden in the UI only and are not access-protected. Sample receiver organisations and verification labels are illustrative and are not claims of verified partnership or endorsement.
+This branch is a front-end prototype. It stores demo records in browser localStorage. Passwords are not securely hashed, sessions and role checks are client-side, and the visible “Admin demo” entry is only for demonstrating the workflow. It is **not secure authentication or authorization** and must not be exposed as a real production admin portal.
 
-Before public launch:
+Before public launch, implement:
 
-1. Implement real authentication and server-side role-based access control for admin, donor, receiver and delivery partner. Protect every admin API and row; never trust a browser role value.
-2. Use a persistent database such as PostgreSQL/Supabase. Store organisations, users, donor profiles, receiver profiles, listings, needs, allocations, delivery events, audit logs and consent.
-3. Implement atomic allocation transactions to prevent two donations fulfilling the same remaining request. Match units, food type/diet, geography, pickup capacity and safe collection deadline. Partial fulfillment must be an explicit supported allocation.
-4. Store photos in secure object storage (S3-compatible or Supabase Storage) with signed uploads, type/size validation and malware scanning.
-5. Integrate a map provider and delivery-partner mobile client for opt-in location tracking. Timestamp updates server-side, restrict location access, provide consent and retention controls. Never label the current preview as live GPS.
-6. Add notifications for match, pickup, transit, delay, cancellation and receiver confirmation.
-7. Verify partner identity, registration, address and authorised contact. Establish food safety controls for preparation, storage, allergens, time/temperature, expiry, handoff and incident escalation. Obtain qualified food-safety/legal review before operating.
-8. Add HTTPS, input validation, rate limiting, secure headers, CSRF/XSS protections, server-side secrets, backups, monitoring, audit trails, privacy policy, terms, consent and grievance contact.
-9. Test permissions, matching edge cases, concurrent allocations, accessibility, mobile layouts, security and load.
+1. Backend authentication with password hashing (Argon2id/bcrypt), secure HttpOnly cookies or a vetted identity provider, email/phone verification, password reset and session expiry.
+2. Server-side role-based authorization for every donor, receiver and admin API. Never trust client-side role values or hide-only UI restrictions.
+3. PostgreSQL persistence for users, organisations, verification evidence, food requests, donations, allocations, delivery events and audit logs.
+4. Admin verification workflow with organisation registration documents, authorised contact checks, address checks, reviewer identity, timestamps, approval/rejection reasons and audit history.
+5. Atomic donation allocation and status transitions to avoid duplicate fulfilment and inaccurate impact totals.
+6. Impact API definitions: people requiring assistance should be calculated from active, verified receiver requests; organisation counts should be distinct verified organisations with active requests; committed meals should count allocated/accepted donations; delivered meals should count only receiver-confirmed deliveries. Exclude cancelled/expired records.
+7. Secure photo storage, map integration, opt-in live delivery tracking, OTP confirmation, notifications, privacy policy, data retention, backups, monitoring, HTTPS and food-safety controls.
 
-## Matching example
+## Impact statistics
 
-If a receiver needs 100 meals and 20 are fulfilled, remaining demand is 80. A donor offering 45 meals is not eligible under the current full-coverage rule. A receiver with 30 meals remaining is a candidate. Production can support partial donations only with an explicit allocation record and concurrency-safe transaction.
+The homepage uses live browser demo data, not public Karnataka statistics. It starts at zero. No sample organisations or beneficiary totals are preloaded. A production deployment should fetch aggregate counts from the backend and should publish counts only when the underlying records are verified and current.
 
-## Karnataka receiver examples
+## Image assets
 
-The directory is seeded for UI demonstration only. Before public listing, independently verify each organisation's legal name, registration, authorised contact, address, beneficiary capacity, food acceptance rules and operating hours. Remove any organisation that has not agreed to participate. Do not imply endorsement from demo inclusion.
-
-## Karnataka organisations to research for onboarding
-
-These are publicly identifiable examples for a future outreach list, not approved FoodBridge receivers or confirmed requests for food. Contact each organisation, verify its current status and food-handling capability, and get written consent before enabling it in the live receiver directory.
-
-- [Akshaya Aahara Foundation, Mysuru](https://www.akshayaaahara.org/) — its site describes surplus-food collection and redistribution.
-- [Sri Sai Spiritual Centre Trust, Bengaluru](https://srisaispiritualcentre.org/donations/sai-prasada/) — its Sai Prasada programme describes meal service for schoolchildren and support to some orphanages and old-age homes.
-- [Sri Ramakrishna Ashrama, Mysuru](https://www.srkmys.org/) — ashrama in Yadavagiri with education and welfare activities.
-- [Avadhoota Datta Peetham / Sri Ganapathy Sachchidananda Ashrama, Mysuru](https://www.sgsashrams.org/about-us) — ashrama in Datta Nagar; its site describes charitable annadana activities.
-- [Angels Orphanage and Mahalakshmi Old Age Home](https://bangalorefoodbank.com/partner_orgs.html) — both appear on Bangalore Food Bank's published beneficiary list. This does not mean they have opted into FoodBridge or currently need food.
-
-The demo demand and fulfilled quantities are synthetic UI data and must not be interpreted as actual requests or service records.
-
-## Integrations to add
-
-- `VITE_API_BASE_URL` for the backend.
-- Authentication provider and server-side authorisation.
-- PostgreSQL API and migrations.
-- Object storage for photos.
-- Maps provider key restricted by domain and API scope.
-- Email/SMS/push credentials stored only server-side.
-
-Never commit credentials, private keys, service-role keys or personal beneficiary data.
+The homepage uses remote Unsplash image URLs as visual placeholders for the food-serving and community support theme. Replace these with approved FoodBridge-owned or properly licensed image assets before production.
