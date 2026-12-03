@@ -6,3 +6,6 @@
 
 .match-picker{display:flex;flex-direction:column;gap:5px;font-size:9px;font-weight:700;color:#5c6d61;min-width:185px}.match-picker select{border:1px solid #e1e8e1;border-radius:7px;background:#fff;padding:9px 10px;color:#34483a;font-size:10px;max-width:240px}
 @media(max-width:760px){.toolbar{flex-wrap:wrap}.match-picker{width:100%}.match-picker select{max-width:none}}
+
+/* Mandatory live GPS capture during donor and receiver registration */
+.gps-registration{border:1px solid #dcebe0;background:#f6faf6;border-radius:10px;padding:14px;display:grid;gap:10px}.gps-registration-copy{display:flex;gap:10px;align-items:flex-start;color:#27804b}.gps-registration-copy b{display:block;font-size:11px;color:#344b3a}.gps-registration-copy b span{font-size:8px;color:#b66c26;background:#fff0db;border-radius:10px;padding:3px 6px;margin-left:5px}.gps-registration-copy small{display:block;font-size:9px;line-height:1.5;color:#819087;margin-top:4px}.gps-button{justify-self:start}.gps-status,.gps-success{font-size:9px;line-height:1.5;margin:0;color:#a46b25}.gps-success{color:#267849}.gps-coordinates{display:flex;gap:14px;flex-wrap:wrap;padding-top:9px;border-top:1px solid #e4eee4}.gps-coordinates span{font-size:8px;color:#829087}.gps-coordinates b{display:block;color:#38513e;font-size:10px;margin-top:3px}@media(max-width:420px){.gps-coordinates{gap:9px}}
