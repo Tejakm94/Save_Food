@@ -99,3 +99,10 @@ button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease,
  .stat-card{border-radius:13px;padding:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* FoodBridge opening splash — brief, respectful hand-holding animation */
+.splash-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:#142b1d;animation:fb-splash-fade 4.2s ease-in-out both;pointer-events:none}
+.splash-screen img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+@keyframes fb-splash-fade{0%,82%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.splash-screen{animation:none;opacity:0}}
