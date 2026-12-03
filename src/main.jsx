@@ -29,7 +29,7 @@ function App() {
   const verifiedReceivers = users.filter(u => u.role==='receiver' && u.verified);
   const activeRequests = requests.filter(r => r.status==='Open');
   const peopleNeedingFood = activeRequests.reduce((n,r)=>n+Number(r.people||0),0);
-  const mealsDonated = donations.reduce((n,d)=>n+Number(d.quantity||0),0);
+  const mealsDonated = donations.filter(d=>['Assigned','Collected','In transit','Delivered'].includes(d.status)).reduce((n,d)=>n+Number(d.quantity||0),0);
   const mealsDelivered = donations.filter(d=>d.status==='Delivered').reduce((n,d)=>n+Number(d.quantity||0),0);
   const orgCounts = ['Orphanage','Ashrama','NGO'].map(type => ({type,count:verifiedReceivers.filter(u=>u.type===type && requests.some(r=>r.userId===u.id && r.status==='Open')).length}));
   const notify = message => { setNotice(message); window.setTimeout(()=>setNotice(''),3500); };
@@ -98,7 +98,7 @@ function App() {
         </div>
         <div className="fb-number-grid">
           <div><Users/><b>{peopleNeedingFood.toLocaleString('en-IN')}</b><span>People requiring food assistance</span></div>
-          <div><Package/><b>{mealsDonated.toLocaleString('en-IN')}</b><span>Meals donated / listed</span></div>
+          <div><Package/><b>{mealsDonated.toLocaleString('en-IN')}</b><span>Meals committed to receivers</span></div>
           <div><CheckCircle2/><b>{mealsDelivered.toLocaleString('en-IN')}</b><span>Meals successfully delivered</span></div>
         </div>
         <p className="fb-data-note">Only verified organisations and recorded requests/deliveries are counted. Counts begin at zero and update as real records are added.</p>
