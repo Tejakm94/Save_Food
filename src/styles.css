@@ -6,3 +6,96 @@
 
 .match-picker{display:flex;flex-direction:column;gap:5px;font-size:9px;font-weight:700;color:#5c6d61;min-width:185px}.match-picker select{border:1px solid #e1e8e1;border-radius:7px;background:#fff;padding:9px 10px;color:#34483a;font-size:10px;max-width:240px}
 @media(max-width:760px){.toolbar{flex-wrap:wrap}.match-picker{width:100%}.match-picker select{max-width:none}}
+
+/* Mandatory live GPS capture during donor and receiver registration */
+.gps-registration{border:1px solid #dcebe0;background:#f6faf6;border-radius:10px;padding:14px;display:grid;gap:10px}.gps-registration-copy{display:flex;gap:10px;align-items:flex-start;color:#27804b}.gps-registration-copy b{display:block;font-size:11px;color:#344b3a}.gps-registration-copy b span{font-size:8px;color:#b66c26;background:#fff0db;border-radius:10px;padding:3px 6px;margin-left:5px}.gps-registration-copy small{display:block;font-size:9px;line-height:1.5;color:#819087;margin-top:4px}.gps-button{justify-self:start}.gps-status,.gps-success{font-size:9px;line-height:1.5;margin:0;color:#a46b25}.gps-success{color:#267849}.gps-coordinates{display:flex;gap:14px;flex-wrap:wrap;padding-top:9px;border-top:1px solid #e4eee4}.gps-coordinates span{font-size:8px;color:#829087}.gps-coordinates b{display:block;color:#38513e;font-size:10px;margin-top:3px}@media(max-width:420px){.gps-coordinates{gap:9px}}
+
+
+/* FoodBridge visual refresh — warm, modern and responsive */
+:root{--fb-forest:#155b38;--fb-leaf:#27834d;--fb-mint:#eaf5ec;--fb-ink:#183326;--fb-muted:#718176;--fb-line:#e5ede5}
+body{background:#f5f8f4;color:var(--fb-ink)}
+button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}
+.brand-icon{background:linear-gradient(145deg,#e5f6e9,#cfead6);box-shadow:inset 0 0 0 1px #d6eadb}
+.landing{position:relative;background:radial-gradient(ellipse at 83% 31%,#e8f5e9 0,transparent 32%),linear-gradient(180deg,#fff 0%,#f8fbf7 100%)}
+.landing-nav{height:88px;border-bottom-color:#e8f0e8}
+.landing-nav .btn{border-radius:999px;padding:11px 19px}
+.hero{margin-top:48px;margin-bottom:55px;min-height:470px}
+.hero-copy{position:relative;z-index:2}
+.eyebrow{background:#edf7ef;border:1px solid #e0efe3;border-radius:999px;padding:8px 12px;width:max-content;max-width:100%;font-size:9px;letter-spacing:1.35px}
+.hero h1{font-size:clamp(46px,5.6vw,74px);line-height:1.06;letter-spacing:-3.8px;margin:25px 0 20px}
+.hero h1 em{background:linear-gradient(90deg,#21804a,#58a76c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-copy>p{font-size:15px;line-height:1.9;color:#65766a;max-width:510px}
+.btn{border-radius:999px}
+.btn-primary{background:linear-gradient(135deg,#21824b,#155f39);box-shadow:0 9px 22px #1b74422b}
+.btn-primary:hover{background:linear-gradient(135deg,#176d3e,#104c2e);box-shadow:0 12px 25px #1b744238}
+.btn-outline{border-color:#d9e6da;background:#ffffffd9}
+.btn-outline:hover{background:#f1f8f2;border-color:#a9c9af}
+.hero-art{height:450px;border-radius:48% 52% 45% 55%;background:radial-gradient(circle at 50% 50%,#e5f2e5 0,#edf6eb 45%,#f8fbf6 70%,transparent 71%)}
+.art-orbit{border-color:#cfe4d2}
+.orbit-two{border-color:#d9e9d9}
+.food-plate{width:275px;height:275px;background:radial-gradient(circle at 35% 27%,#fff 0,#fff 48%,#eaf2e8 100%);box-shadow:0 28px 65px #1c4d2a24,inset 0 0 0 12px #fff,inset 0 0 0 16px #e4eee2}
+.food-plate span{font-size:112px}
+.floating-note{border-radius:16px;padding:15px 18px;box-shadow:0 15px 40px #244b251b;border-color:#e6eee5}
+.note-top{right:-4px;top:53px}.note-bottom{left:-3px;bottom:52px}
+.leaf-deco{opacity:.75}
+.landing-features{border:1px solid #e8efe7;border-radius:22px;background:#ffffffc9;padding:28px 30px;gap:24px;box-shadow:0 14px 45px #244b2508}
+.landing-features>div{border-left:0;padding:6px 14px;position:relative}
+.landing-features>div+div{border-left:1px solid #e7eee6}
+.landing-features span{font-size:10px;letter-spacing:1.5px}
+.landing-features b{font-size:15px;color:#274332}
+.landing-features p{font-size:12px;line-height:1.75}
+.landing-footer{margin-top:28px;padding:22px 0;color:#87968a}
+.sidebar{box-shadow:8px 0 30px #1b3d2605;border-right-color:#e7eee7}
+.sidebar .brand{padding-bottom:31px}
+.nav-item{height:46px;border-radius:11px;font-size:12px}
+.nav-item.active{background:linear-gradient(90deg,#e6f4e9,#f0f8f1);box-shadow:inset 3px 0 #27834d}
+.help-card{border-radius:14px;background:linear-gradient(145deg,#f0f8f1,#f8fbf7)}
+.profile{border-top-color:#e9f0e9}
+.topbar{height:88px;box-shadow:0 4px 20px #1c3a2405}
+.topbar h1{font-size:20px}
+.demo-pill{padding:7px 11px;border-radius:999px}
+.content{padding-top:34px}
+.welcome-row h2{font-size:22px}
+.stats-grid{gap:16px}
+.stat-card,.panel,.receiver-card{border-radius:16px;border-color:#e6ede5;box-shadow:0 8px 26px #1e422506}
+.stat-card{padding:19px;min-height:128px;transition:transform .2s,box-shadow .2s}
+.stat-card:hover,.receiver-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px #1e422510}
+.stat-icon{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#e8f5eb,#f4faf4)}
+.stat-card strong{font-size:29px}
+.panel{padding:22px}
+.panel-heading h3,.tips-panel h3{font-size:15px}
+.receiver-card{padding:19px}
+.receiver-avatar{border-radius:12px;background:linear-gradient(145deg,#e8f5eb,#f5faf4)}
+.receiver-card h3{font-size:13px}
+.progress{height:6px;border-radius:99px;background:#edf3ed}
+.progress span{background:linear-gradient(90deg,#49a66a,#8bc89a)}
+.form-panel,.tips-panel{border-radius:17px}
+.form-grid input,.form-grid select,.form-grid textarea,.tracking-select select,.admin-status select{border-radius:10px;padding:12px 13px}
+.upload-box{border-radius:13px}
+.gps-registration{border-radius:14px;background:linear-gradient(145deg,#f1f9f2,#fbfdfb);border-color:#dcecdf}
+.map-placeholder{border-radius:14px}
+.route-summary{border-radius:13px}
+.modal{border-radius:22px;box-shadow:0 28px 90px #1025184a}
+.modal-icon{border-radius:15px}
+.role-options>button{border-radius:13px;padding:13px}
+.toast{border-radius:13px}
+@media(max-width:760px){
+ .landing{padding:0 5%}
+ .landing-nav{height:74px}
+ .hero{margin:24px auto 34px;gap:0}
+ .hero-art{height:310px;margin:0 -8px}
+ .food-plate{width:190px;height:190px}
+ .food-plate span{font-size:82px}
+ .art-orbit{width:260px;height:260px}
+ .orbit-two{width:320px;height:320px}
+ .hero h1{font-size:clamp(42px,11vw,54px);letter-spacing:-2.8px}
+ .hero-copy>p{font-size:13px}
+ .landing-features{padding:19px;border-radius:17px;gap:12px}
+ .landing-features>div{padding:8px 4px}
+ .landing-features>div+div{border-left:0;border-top:1px solid #e7eee6;padding-top:17px}
+ .content{padding-top:22px}
+ .topbar{height:72px}
+ .panel{padding:16px}
+ .stat-card{border-radius:13px;padding:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

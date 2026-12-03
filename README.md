@@ -1,79 +1,126 @@
 # FoodBridge
 
-React/Vite starter for a food-rescue network connecting surplus-food donors (hotels, restaurants, convention halls, caterers and individuals) with receivers (NGOs, ashrams, orphanages and community kitchens).
+FoodBridge is a React + Vite application with a Python FastAPI backend for connecting surplus-food donors with receiver organisations such as orphanages, ashramas, NGOs, old-age homes and community kitchens in Karnataka.
 
-## Implemented front-end workflows
+## Current architecture
 
-- Public landing page with separate donor, receiver and administrator entry points.
-- Demo donor and receiver registration forms for business / organisation type, city and contact phone.
-- Donor workspace: list surplus food with quantity, category, safe collection deadline, notes and a photo-input placeholder.
-- Receiver workspace: submit requirements with quantity, unit, meal preference, city and required-by time.
-- Illustrative Karnataka receiver directory: Bengaluru, Mysuru and Tumakuru.
-- Quantity-aware full-coverage matching: donors choose one of their available meal listings; remaining demand subtracts confirmed meals and reserved allocations; only a listing that covers the remaining meal request can be matched.
-- Matched quantities are reserved, not counted as received until an admin confirms delivery. Cancelling an allocation releases the reservation.
-- Delivery lifecycle: Available → Assigned → Collected → In transit → Delivered.
-- Admin operations dashboard: sample donor activity, receiver fulfilment, aggregate meals and delivery status changes.
-- Responsive layout and illustrative route preview with sample coordinates.
+- **Frontend:** React + Vite.
+- **Backend:** FastAPI REST API in `backend/app/main.py`.
+- **Storage:** In-memory Python dictionaries only. No database is configured or required for this demo.
+- **Authentication:** Backend-issued bearer tokens; passwords are hashed with Python's scrypt. Role checks are enforced by the API.
+- **GPS:** Browser geolocation captures coordinates during registration and sends them to the backend.
+- **Shared demo data:** Donor, receiver and admin actions use the same running API process, so different browsers can see the same records while that process remains running.
+
+**Important:** In-memory records and sessions are erased whenever the backend restarts or redeploys. Run a single backend instance for this demo; multiple instances will have separate memory and will not share records. This is a demonstration backend, not production-ready persistence.
 
 ## Run locally
 
-Node.js 22 recommended (Vite 8 requires a recent supported Node 20/22 release).
+Use Node.js 22 or later and Python 3.11 or later.
+
+### 1. Start the backend
+
+From the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+```
+
+Set an administrator account before starting the API:
+
+```bash
+export ADMIN_EMAIL="admin@example.com"
+export ADMIN_PASSWORD="choose-a-long-unique-password"
+export FRONTEND_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
+uvicorn app.main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
+```
+
+Check the API at:
+
+- Health: http://localhost:8000/health
+- Interactive API docs: http://localhost:8000/docs
+
+### 2. Start the frontend
+
+In a second terminal from the repository root:
 
 ```bash
 npm install
+cp .env.example .env
 npm run dev
 ```
 
-Build:
+The frontend uses `VITE_API_BASE_URL=http://localhost:8000` by default. Open http://localhost:5173.
 
-```bash
-npm run build
-npm run preview
-```
+## Demo workflow
 
-## Production readiness — important
+1. Register a donor account in one browser.
+2. Register a receiver organisation in another browser or private window.
+3. Sign in as the admin using the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured on the backend.
+4. Approve the receiver organisation.
+5. Sign in as the receiver and submit a food requirement.
+6. Sign in as the donor and publish a food donation.
+7. As admin, update the donation status.
 
-This is a **front-end prototype, not yet a production-publicable food service**. App data currently lives in React memory and resets on refresh. The role chooser is a demo switch, not authentication. Admin pages are hidden in the UI only and are not access-protected. Sample receiver organisations and verification labels are illustrative and are not claims of verified partnership or endorsement.
+All clients must point to the same backend URL. The data is shared by that running backend process, not stored in each browser.
 
-Before public launch:
+## API endpoints
 
-1. Implement real authentication and server-side role-based access control for admin, donor, receiver and delivery partner. Protect every admin API and row; never trust a browser role value.
-2. Use a persistent database such as PostgreSQL/Supabase. Store organisations, users, donor profiles, receiver profiles, listings, needs, allocations, delivery events, audit logs and consent.
-3. Implement atomic allocation transactions to prevent two donations fulfilling the same remaining request. Match units, food type/diet, geography, pickup capacity and safe collection deadline. Partial fulfillment must be an explicit supported allocation.
-4. Store photos in secure object storage (S3-compatible or Supabase Storage) with signed uploads, type/size validation and malware scanning.
-5. Integrate a map provider and delivery-partner mobile client for opt-in location tracking. Timestamp updates server-side, restrict location access, provide consent and retention controls. Never label the current preview as live GPS.
-6. Add notifications for match, pickup, transit, delay, cancellation and receiver confirmation.
-7. Verify partner identity, registration, address and authorised contact. Establish food safety controls for preparation, storage, allergens, time/temperature, expiry, handoff and incident escalation. Obtain qualified food-safety/legal review before operating.
-8. Add HTTPS, input validation, rate limiting, secure headers, CSRF/XSS protections, server-side secrets, backups, monitoring, audit trails, privacy policy, terms, consent and grievance contact.
-9. Test permissions, matching edge cases, concurrent allocations, accessibility, mobile layouts, security and load.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | API health |
+| POST | `/api/auth/register` | Register donor or receiver |
+| POST | `/api/auth/login` | Sign in |
+| POST | `/api/auth/logout` | Revoke current in-memory session |
+| GET | `/api/auth/me` | Current account |
+| GET | `/api/receivers` | Public verified receiver directory |
+| GET | `/api/admin/receivers/pending` | Admin: pending receiver queue |
+| POST | `/api/admin/receivers/{id}/approve` | Admin: approve receiver |
+| GET / POST | `/api/donations` | List / create donations |
+| PATCH | `/api/admin/donations/{id}?status=Delivered` | Admin: update donation status |
+| GET / POST | `/api/requests` | List / create receiver food requests |
+| GET | `/api/admin/summary` | Admin: impact summary |
 
-## Matching example
+Protected endpoints require `Authorization: Bearer <token>`. The API validates the role on the server; the old public client-side Admin demo shortcut has been removed.
 
-If a receiver needs 100 meals and 20 are fulfilled, remaining demand is 80. A donor offering 45 meals is not eligible under the current full-coverage rule. A receiver with 30 meals remaining is a candidate. Production can support partial donations only with an explicit allocation record and concurrency-safe transaction.
+## Deploying
 
-## Karnataka receiver examples
+Deploy the backend and frontend separately.
 
-The directory is seeded for UI demonstration only. Before public listing, independently verify each organisation's legal name, registration, authorised contact, address, beneficiary capacity, food acceptance rules and operating hours. Remove any organisation that has not agreed to participate. Do not imply endorsement from demo inclusion.
+### Backend
 
-## Karnataka organisations to research for onboarding
+A simple option is Render. Create a Python web service from this repository with:
 
-These are publicly identifiable examples for a future outreach list, not approved FoodBridge receivers or confirmed requests for food. Contact each organisation, verify its current status and food-handling capability, and get written consent before enabling it in the live receiver directory.
+- Root directory: repository root
+- Build command: `pip install -r backend/requirements.txt`
+- Start command: `uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT`
+- Health check path: `/health`
 
-- [Akshaya Aahara Foundation, Mysuru](https://www.akshayaaahara.org/) — its site describes surplus-food collection and redistribution.
-- [Sri Sai Spiritual Centre Trust, Bengaluru](https://srisaispiritualcentre.org/donations/sai-prasada/) — its Sai Prasada programme describes meal service for schoolchildren and support to some orphanages and old-age homes.
-- [Sri Ramakrishna Ashrama, Mysuru](https://www.srkmys.org/) — ashrama in Yadavagiri with education and welfare activities.
-- [Avadhoota Datta Peetham / Sri Ganapathy Sachchidananda Ashrama, Mysuru](https://www.sgsashrams.org/about-us) — ashrama in Datta Nagar; its site describes charitable annadana activities.
-- [Angels Orphanage and Mahalakshmi Old Age Home](https://bangalorefoodbank.com/partner_orgs.html) — both appear on Bangalore Food Bank's published beneficiary list. This does not mean they have opted into FoodBridge or currently need food.
+Set these backend environment variables in the hosting dashboard:
 
-The demo demand and fulfilled quantities are synthetic UI data and must not be interpreted as actual requests or service records.
+- `ADMIN_EMAIL`: administrator email
+- `ADMIN_PASSWORD`: a strong unique administrator password
+- `FRONTEND_ORIGINS`: the exact frontend origin, for example `https://your-app.vercel.app`
 
-## Integrations to add
+Keep the admin password only in the backend host's secret environment settings. Never put it in a `VITE_*` variable or commit it to Git.
 
-- `VITE_API_BASE_URL` for the backend.
-- Authentication provider and server-side authorisation.
-- PostgreSQL API and migrations.
-- Object storage for photos.
-- Maps provider key restricted by domain and API scope.
-- Email/SMS/push credentials stored only server-side.
+### Frontend
 
-Never commit credentials, private keys, service-role keys or personal beneficiary data.
+Import `Tejakm94/save_food` into Vercel and select branch `feature/live-gps-registration`. Configure:
+
+- Framework: Vite
+- Build command: `npm run build`
+- Output directory: `dist`
+- Environment variable: `VITE_API_BASE_URL=https://<your-backend-host>`
+
+After deploying the frontend, add its exact `https://...` origin to the backend's `FRONTEND_ORIGINS` and redeploy/restart the backend.
+
+## Limitations and production checklist
+
+- No database by design. Restarting the backend clears users, sessions, donations and requests.
+- Use one backend instance only for this in-memory demo.
+- No automated donor/receiver matching, payment processing, notifications, OTP delivery confirmation or live map tracking.
+- GPS is captured at registration; this is not continuous delivery tracking.
+- Before real-world use, add durable storage, session expiry/rotation, rate limiting, email/phone verification, password reset, audit logs, secure deployment configuration, monitoring, backups, data retention controls and food-safety procedures.
+- The admin account is bootstrapped from backend environment variables at process startup. If those variables are absent, no admin account is created.
